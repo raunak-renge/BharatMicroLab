@@ -23,13 +23,15 @@ document.addEventListener('DOMContentLoaded', () => {
     nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeNav));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNav(); });
 
-    const navLinks = [...nav.querySelectorAll('a[href^="#"]:not(.nav-cta)')];
-    const targets = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
-    if ('IntersectionObserver' in window) {
+    const onHome = location.pathname === '/' || location.pathname.endsWith('/index.html');
+    const hashOf = (a) => a.getAttribute('href').split('#')[1];
+    const navLinks = onHome ? [...nav.querySelectorAll('a[href*="#"]:not(.nav-cta)')] : [];
+    const targets = navLinks.map((a) => document.getElementById(hashOf(a))).filter(Boolean);
+    if (onHome && 'IntersectionObserver' in window) {
         const spy = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
                 if (!entry.isIntersecting) return;
-                navLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${entry.target.id}`));
+                navLinks.forEach((a) => a.classList.toggle('is-active', hashOf(a) === entry.target.id));
             });
         }, { rootMargin: '-45% 0px -50% 0px' });
         targets.forEach((t) => spy.observe(t));
@@ -41,11 +43,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const sliderOut = document.getElementById('mod-index-out');
     if (canvas && canvas.getContext) {
         const ctx = canvas.getContext('2d');
-        const css = getComputedStyle(document.documentElement);
-        const color = (name) => css.getPropertyValue(name).trim();
+        // reference = medical blue, carrier = logo amber, gate signal = teal
         const C = {
-            cyan: color('--cyan'), amber: color('--amber'), green: color('--green'),
-            grid: '#e4ebe8', major: '#d2ddd9', axis: '#b9c8c3', label: '#6a7891',
+            cyan: '#1685c8', amber: '#f29a1f', green: '#16a6a1',
+            grid: '#e6eef4', major: '#d3e0ea', axis: '#b8cad8', label: '#64748b',
         };
 
         let W = 0, H = 0, dpr = 1;
@@ -146,12 +147,12 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.lineJoin = 'miter';
             ctx.stroke();
             ctx.lineTo(W, loB); ctx.lineTo(0, loB); ctx.closePath();
-            ctx.fillStyle = 'rgba(73, 168, 43, 0.14)';
+            ctx.fillStyle = 'rgba(22, 166, 161, 0.12)';
             ctx.fill();
 
             // reference sine on top, with a soft glow
             ctx.save();
-            ctx.shadowColor = 'rgba(18, 167, 190, 0.35)';
+            ctx.shadowColor = 'rgba(22, 133, 200, 0.35)';
             ctx.shadowBlur = 8;
             ctx.strokeStyle = C.cyan;
             ctx.lineWidth = 3;
@@ -165,7 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.restore();
 
             // channel markers on the left edge
-            ctx.font = '600 11px Archivo, system-ui, sans-serif';
+            ctx.font = '600 11px "Plus Jakarta Sans", system-ui, sans-serif';
             ctx.fillStyle = C.label;
             ctx.fillText('CH1/2', 8, 16);
             ctx.fillText('CH3', 8, H * (5 / 8) + 16);
@@ -207,18 +208,39 @@ document.addEventListener('DOMContentLoaded', () => {
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
         start();
 
-        if (!running) document.querySelector('.scope-status')?.setAttribute('hidden', '');
+    }
+
+    /* ---------- Reveal on scroll ---------- */
+    const reveals = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window && !reduceMotion.matches) {
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('is-in');
+                io.unobserve(entry.target);
+            });
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+        reveals.forEach((el) => io.observe(el));
+    } else {
+        reveals.forEach((el) => el.classList.add('is-in'));
     }
 
     /* ---------- Contact form: compose an email ---------- */
     const form = document.getElementById('contact-form');
     const errorBox = document.getElementById('form-error');
     if (form) {
+        // preselect the interest when arriving from a service page (?interest=<slug>)
+        const wanted = new URLSearchParams(location.search).get('interest');
+        if (wanted) {
+            const opt = [...form.elements.interest.options].find((o) => o.dataset.slug === wanted);
+            if (opt) form.elements.interest.value = opt.value;
+        }
         form.addEventListener('submit', (e) => {
             e.preventDefault();
             const name = form.elements.name.value.trim();
             const email = form.elements.email.value.trim();
             const interest = form.elements.interest.value;
+            const org = form.elements.org ? form.elements.org.value.trim() : '';
             const message = form.elements.message.value.trim();
 
             const missing = [];
@@ -237,7 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
             errorBox.hidden = true;
 
             const subject = `${interest} enquiry from ${name}`;
-            const body = `${message}\n\nName: ${name}\nEmail: ${email}\nInterest: ${interest}`;
+            const body = `${message}\n\nName: ${name}\nEmail: ${email}${org ? `\nOrganisation: ${org}` : ''}\nInterest: ${interest}`;
             window.location.href = `mailto:mmrenge@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
         });
     }
