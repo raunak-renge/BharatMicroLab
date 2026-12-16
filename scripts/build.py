@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://www.bharatmicrolab.com"
-VERSION = "20261216f"
+VERSION = "20261216g"
 EMAIL = "mmrenge@gmail.com"
 PHONE_DISPLAY = "+91 94032 11305"
 PHONE_TEL = "+919403211305"
@@ -323,7 +323,18 @@ def footer() -> str:
         </div>
     </footer>
 
+    <div class="wa-bubble" id="wa-bubble" role="dialog" aria-labelledby="wa-bubble-title" hidden>
+        <button class="wa-bubble-close" type="button" aria-label="Dismiss message">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <a class="wa-bubble-body" href="{WHATSAPP}?text={quote('Hello Dr. Renge, I would like to discuss a project.')}" target="_blank" rel="noopener">
+            <span class="wa-bubble-head"><img src="/assets/img/bharat-logo-192.png" alt="" width="28" height="28"><span id="wa-bubble-title"><strong>Dr. Mohan Renge</strong><span>Bharat Micro Lab</span></span></span>
+            <span class="wa-bubble-msg">Have a converter, drive or thesis question? Message Dr. Renge directly on WhatsApp.</span>
+            <span class="wa-bubble-cta">Start a chat {ARROW}</span>
+        </a>
+    </div>
     <a class="whatsapp-float" href="{WHATSAPP}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+        <span class="wa-badge" aria-hidden="true" hidden>1</span>
         <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="{WA_PATH}"/></svg>
     </a>
     <!-- footer:end -->"""

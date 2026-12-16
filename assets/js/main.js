@@ -210,6 +210,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
     }
 
+    /* ---------- WhatsApp prompt: once per visit, after a pause ---------- */
+    const bubble = document.getElementById('wa-bubble');
+    const badge = document.querySelector('.wa-badge');
+    if (bubble) {
+        const KEY = 'bml-wa-bubble-dismissed';
+        let seen = false;
+        try { seen = sessionStorage.getItem(KEY) === '1'; } catch (e) { /* storage blocked */ }
+        const dismiss = () => {
+            bubble.classList.remove('is-open');
+            if (badge) badge.hidden = true;
+            try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* ignore */ }
+            setTimeout(() => { bubble.hidden = true; }, 350);
+        };
+        if (!seen) {
+            setTimeout(() => {
+                bubble.hidden = false;
+                if (badge) badge.hidden = false;
+                requestAnimationFrame(() => requestAnimationFrame(() => bubble.classList.add('is-open')));
+            }, 7000);
+        }
+        bubble.querySelector('.wa-bubble-close').addEventListener('click', dismiss);
+        bubble.querySelector('.wa-bubble-body').addEventListener('click', dismiss);
+        document.querySelector('.whatsapp-float')?.addEventListener('click', dismiss);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bubble.hidden) dismiss(); });
+    }
+
     /* ---------- Reveal on scroll ---------- */
     const reveals = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window && !reduceMotion.matches) {

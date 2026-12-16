@@ -439,6 +439,38 @@ a.contact-item:hover { border-color: var(--blue); box-shadow: var(--shadow-sm); 
 }
 .whatsapp-float:hover { transform: translateY(-3px) scale(1.04); }
 .whatsapp-float svg { width: 28px; height: 28px; fill: currentColor; }
+.wa-badge {
+    position: absolute; top: -2px; right: -2px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px;
+    display: grid; place-items: center; background: #e5484d; color: #fff; font-size: .75rem; font-weight: 800;
+    border: 2px solid #fff; animation: badge-pop .4s var(--ease);
+}
+@keyframes badge-pop { from { transform: scale(0); } to { transform: scale(1); } }
+
+.wa-bubble {
+    position: fixed; right: 1.25rem; bottom: calc(1.25rem + 58px + 14px); z-index: 901;
+    width: min(330px, calc(100vw - 2.5rem));
+    background: #fff; border: 1px solid var(--border); border-radius: 18px 18px 6px 18px;
+    box-shadow: 0 24px 50px -18px rgba(20, 43, 69, 0.35), 0 2px 6px rgba(20, 43, 69, 0.06);
+    opacity: 0; transform: translateY(10px) scale(.97); transform-origin: bottom right;
+    transition: opacity .35s var(--ease), transform .35s var(--ease);
+}
+.wa-bubble.is-open { opacity: 1; transform: none; }
+.wa-bubble-body { display: grid; gap: .65rem; padding: 1.1rem 1.2rem 1.1rem; text-decoration: none; color: inherit; border-radius: inherit; }
+.wa-bubble-head { display: flex; align-items: center; gap: .6rem; padding-right: 1.8rem; }
+.wa-bubble-head img { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); padding: 2px; background: #fff; }
+.wa-bubble-head > span { display: flex; flex-direction: column; line-height: 1.25; }
+.wa-bubble-head strong { font-size: .92rem; }
+.wa-bubble-head span span { font-size: .78rem; color: var(--slate); }
+.wa-bubble-msg { font-size: .98rem; line-height: 1.5; color: var(--navy); font-weight: 500; }
+.wa-bubble-cta { display: inline-flex; align-items: center; gap: .35rem; font-size: .9rem; font-weight: 700; color: #128c4a; }
+.wa-bubble-cta svg { width: 16px; height: 16px; transition: transform .25s var(--ease); }
+.wa-bubble-body:hover .wa-bubble-cta svg { transform: translateX(3px); }
+.wa-bubble-close {
+    position: absolute; top: .65rem; right: .65rem; width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center; border: 0; background: transparent; color: var(--slate); cursor: pointer;
+}
+.wa-bubble-close:hover { background: var(--ivory); color: var(--navy); }
+.wa-bubble-close svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 
 /* ---------- Service pages ---------- */
 .page-hero {
