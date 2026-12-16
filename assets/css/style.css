@@ -333,6 +333,27 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; position: relative; }
 .steps::before { content: ""; position: absolute; top: 27px; left: 28px; right: calc((100% - 4.5rem) / 4 - 28px); height: 2px; background: linear-gradient(90deg, var(--blue), var(--teal)); opacity: .35; }
 .step { position: relative; }
+/* a signal pulse travels along the connector and lights each step as it arrives */
+.steps::after {
+    content: ""; position: absolute; top: 22px; left: 22px; width: 12px; height: 12px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 25%, var(--teal) 30% 100%);
+    box-shadow: 0 0 0 4px rgba(22, 166, 161, 0.18), 0 0 16px 4px rgba(22, 166, 161, 0.45);
+    animation: signal-travel 8s linear infinite;
+}
+@keyframes signal-travel {
+    0%   { left: 22px; opacity: 0; }
+    6%   { opacity: 1; }
+    75%  { left: calc(100% - (100% - 4.5rem) / 4 + 22px); opacity: 1; }
+    85%, 100% { left: calc(100% - (100% - 4.5rem) / 4 + 22px); opacity: 0; }
+}
+.step-num { animation: step-lit 8s ease-out infinite; animation-delay: var(--sd, 0s); }
+.step:nth-child(2) .step-num { --sd: 2s; }
+.step:nth-child(3) .step-num { --sd: 4s; }
+.step:nth-child(4) .step-num { --sd: 6s; }
+@keyframes step-lit {
+    0%   { border-color: var(--teal); box-shadow: 0 0 0 6px rgba(22, 166, 161, 0.16), var(--shadow-sm); color: #0d7a76; }
+    18%, 100% { border-color: var(--border); box-shadow: var(--shadow-sm); color: var(--blue-deep); }
+}
 .step-num {
     position: relative; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
     background: #fff; border: 1px solid var(--border); box-shadow: var(--shadow-sm);
@@ -509,7 +530,8 @@ a.contact-item:hover { border-color: var(--blue); box-shadow: var(--shadow-sm); 
     .site-nav .nav-cta { margin: .6rem 0 0; text-align: center; }
     .service-grid, .quote-grid { grid-template-columns: 1fr; }
     .steps { grid-template-columns: 1fr 1fr; row-gap: 2.2rem; }
-    .steps::before { display: none; }
+    .steps::before, .steps::after { display: none; }
+    .step-num { animation: none; }
     .cta-band { grid-template-columns: 1fr; }
     .feature-list { grid-template-columns: 1fr; }
 }

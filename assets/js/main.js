@@ -176,7 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!running || !visible) { last = 0; return; }
             const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
             last = now;
-            phase -= dt * 1.6; // the waveform scrolls slowly left
+            phase -= dt * 0.55; // the waveform drifts slowly left
             draw();
             requestAnimationFrame(loop);
         };
