@@ -223,13 +223,18 @@ document.addEventListener('DOMContentLoaded', () => {
             try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* ignore */ }
             setTimeout(() => { bubble.hidden = true; }, 350);
         };
-        if (!seen) {
-            setTimeout(() => {
-                bubble.hidden = false;
-                if (badge) badge.hidden = false;
-                requestAnimationFrame(() => requestAnimationFrame(() => bubble.classList.add('is-open')));
-            }, 7000);
-        }
+        const open = () => {
+            // wait until the visitor is looking at the page
+            if (document.hidden) {
+                document.addEventListener('visibilitychange', open, { once: true });
+                return;
+            }
+            bubble.hidden = false;
+            if (badge) badge.hidden = false;
+            void bubble.offsetWidth; // commit the closed state so the fade-in transition runs
+            bubble.classList.add('is-open');
+        };
+        if (!seen) setTimeout(open, 7000);
         bubble.querySelector('.wa-bubble-close').addEventListener('click', dismiss);
         bubble.querySelector('.wa-bubble-body').addEventListener('click', dismiss);
         document.querySelector('.whatsapp-float')?.addEventListener('click', dismiss);
