@@ -210,67 +210,77 @@ document.addEventListener('DOMContentLoaded', () => {
 
     }
 
-    /* ---------- WhatsApp prompt: once per visit, after a pause ---------- */
+    /* ---------- WhatsApp prompt: chat-style messages that cycle ----------
+       Appears ~3 s after load. Each round: "typing…" for 1.2 s, the message for 6 s,
+       then the card ducks away for 1.8 s before the next one. A service page leads
+       with its own message. Closing it hides it for the rest of the visit. */
     const bubble = document.getElementById('wa-bubble');
     const badge = document.querySelector('.wa-badge');
     if (bubble) {
         const KEY = 'bml-wa-bubble-dismissed';
-        let seen = false;
-        try { seen = sessionStorage.getItem(KEY) === '1'; } catch (e) { /* storage blocked */ }
-        const dismiss = () => {
-            bubble.classList.add('is-closing');
-            if (badge) badge.hidden = true;
-            try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* ignore */ }
-            setTimeout(() => { bubble.hidden = true; bubble.classList.remove('is-closing'); }, 300);
-        };
-        const open = () => {
-            // wait until the visitor is looking at the page
-            if (document.hidden) {
-                document.addEventListener('visibilitychange', open, { once: true });
-                return;
-            }
-            // the card and the badge appear together, in one step
-            bubble.hidden = false;
-            if (badge) badge.hidden = false;
-        };
-        /* rotate through messages, one per service; a service page leads with its own */
+        const GREETING = { text: 'Hello 👋 Have a power electronics project in mind?', ask: 'Hello Dr. Renge, I have a power electronics project in mind and would like to discuss it.' };
         const MESSAGES = [
-            { slug: 'industrial-consulting', text: 'Designing an inverter, converter or motor drive? Get a second opinion from Dr. Renge.', ask: 'Hello Dr. Renge, I would like to discuss an inverter / drive design.' },
+            { slug: 'industrial-consulting', text: 'Designing an inverter, converter or motor drive? Get a second opinion.', ask: 'Hello Dr. Renge, I would like to discuss an inverter / drive design.' },
             { slug: 'project-mentoring', text: 'Working on an M.Tech, Ph.D. or final-year project in power electronics?', ask: 'Hello Dr. Renge, I would like guidance on my project.' },
             { slug: 'training-workshops', text: 'Planning power electronics or DSP control training for your team?', ask: 'Hello Dr. Renge, I would like to discuss training for our team.' },
             { slug: 'research-collaboration', text: 'Looking for a research collaborator on multilevel inverters, EV drives or solar?', ask: 'Hello Dr. Renge, I would like to discuss a research collaboration.' },
-            { slug: '', text: 'Stuck on a PWM, control loop or dsPIC33 problem? Ask on WhatsApp.', ask: 'Hello Dr. Renge, I have a question about a control / DSP problem.' }
+            { slug: '', text: 'Stuck on a PWM, control loop or dsPIC33 problem? Ask here.', ask: 'Hello Dr. Renge, I have a question about a control / DSP problem.' }
         ];
-        const msgEl = bubble.querySelector('.wa-bubble-msg');
         const link = bubble.querySelector('.wa-bubble-body');
+        const msgEl = bubble.querySelector('.wa-bubble-msg');
+        const typingEl = bubble.querySelector('.wa-typing');
+        const stateEl = bubble.querySelector('.wa-state');
         const waBase = link.href.split('?')[0];
         const pageSlug = (location.pathname.match(/\/services\/([^/]+)/) || [])[1];
-        let idx = Math.max(0, MESSAGES.findIndex((m) => m.slug === pageSlug));
-        const show = (i) => {
-            const m = MESSAGES[i];
+        const pageMsg = MESSAGES.find((m) => m.slug === pageSlug);
+        const queue = [pageMsg || GREETING, ...MESSAGES.filter((m) => m !== pageMsg)];
+        let i = 0, timer = 0, stopped = false, paused = false;
+        try { stopped = sessionStorage.getItem(KEY) === '1'; } catch (e) { /* storage blocked */ }
+
+        const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(fn, ms); };
+        const setTyping = (on) => {
+            typingEl.hidden = !on;
+            msgEl.hidden = on;
+            stateEl.textContent = on ? ' · typing…' : '';
+        };
+        const showNext = () => {
+            if (stopped) return;
+            if (document.hidden) { document.addEventListener('visibilitychange', showNext, { once: true }); return; }
+            const m = queue[i % queue.length];
             msgEl.textContent = m.text;
             link.href = waBase + '?text=' + encodeURIComponent(m.ask);
+            setTyping(true);
+            bubble.classList.remove('is-out', 'is-in');
+            bubble.hidden = false;
+            void bubble.offsetWidth;
+            bubble.classList.add('is-in');
+            if (badge) badge.hidden = false;
+            later(() => { setTyping(false); later(hideThenNext, 6000); }, 1200);
         };
-        show(idx);
-        let paused = false;
+        const hideThenNext = () => {
+            if (paused) { later(hideThenNext, 1500); return; }
+            bubble.classList.add('is-out');
+            i += 1;
+            later(() => { bubble.hidden = true; later(showNext, 1500); }, 300);
+        };
+        const dismiss = () => {
+            stopped = true;
+            clearTimeout(timer);
+            bubble.classList.add('is-out');
+            if (badge) badge.hidden = true;
+            try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* ignore */ }
+            setTimeout(() => { bubble.hidden = true; }, 300);
+        };
+
         bubble.addEventListener('mouseenter', () => { paused = true; });
         bubble.addEventListener('mouseleave', () => { paused = false; });
         bubble.addEventListener('focusin', () => { paused = true; });
         bubble.addEventListener('focusout', () => { paused = false; });
-        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        setInterval(() => {
-            if (bubble.hidden || paused || document.hidden) return;
-            idx = (idx + 1) % MESSAGES.length;
-            if (reduce) { show(idx); return; }
-            msgEl.classList.add('is-swapping');
-            setTimeout(() => { show(idx); msgEl.classList.remove('is-swapping'); }, 300);
-        }, 6000);
-
-        if (!seen) setTimeout(open, 7000);
         bubble.querySelector('.wa-bubble-close').addEventListener('click', dismiss);
-        bubble.querySelector('.wa-bubble-body').addEventListener('click', dismiss);
+        link.addEventListener('click', dismiss);
         document.querySelector('.whatsapp-float')?.addEventListener('click', dismiss);
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bubble.hidden) dismiss(); });
+        if (!stopped) setTimeout(showNext, 3000);
     }
 
     /* ---------- Reveal on scroll ---------- */

@@ -447,35 +447,36 @@ a.contact-item:hover { border-color: var(--blue); box-shadow: var(--shadow-sm); 
 @keyframes badge-pop { from { transform: scale(0); } to { transform: scale(1); } }
 
 .wa-bubble {
-    position: fixed; right: 1.25rem; bottom: calc(1.25rem + 58px + 14px); z-index: 901;
-    width: min(330px, calc(100vw - 2.5rem));
+    position: fixed; right: 1.25rem; bottom: calc(1.25rem + 58px + 12px); z-index: 901;
+    width: min(17.5rem, calc(100vw - 2.5rem));
     background: #fff; border: 1px solid var(--border); border-radius: 18px 18px 6px 18px;
-    box-shadow: 0 24px 50px -18px rgba(20, 43, 69, 0.35), 0 2px 6px rgba(20, 43, 69, 0.06);
+    box-shadow: 0 22px 44px -18px rgba(20, 43, 69, 0.35), 0 2px 6px rgba(20, 43, 69, 0.06);
     transform-origin: bottom right;
-    /* fully visible whenever it is shown; the fade-in is a bonus that cannot leave it invisible */
-    animation: wa-in .4s var(--ease);
     transition: opacity .3s var(--ease), transform .3s var(--ease);
 }
 .wa-bubble[hidden] { display: none; }
-.wa-bubble.is-closing { animation: none; opacity: 0; transform: translateY(8px) scale(.97); }
-@keyframes wa-in { from { transform: translateY(14px) scale(.96); } to { transform: none; } }
-.wa-bubble-body { display: grid; gap: .65rem; padding: 1.1rem 1.2rem 1.1rem; text-decoration: none; color: inherit; border-radius: inherit; }
-.wa-bubble-head { display: flex; align-items: center; gap: .6rem; padding-right: 1.8rem; }
-.wa-bubble-head img { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); padding: 2px; background: #fff; }
-.wa-bubble-head > span { display: flex; flex-direction: column; line-height: 1.25; }
-.wa-bubble-head strong { font-size: .92rem; }
-.wa-bubble-head span span { font-size: .78rem; color: var(--slate); }
-.wa-bubble-msg { font-size: .98rem; line-height: 1.5; color: var(--navy); font-weight: 500; min-height: 3em; transition: opacity .3s var(--ease), transform .3s var(--ease); }
-.wa-bubble-msg.is-swapping { opacity: 0; transform: translateY(4px); }
-.wa-bubble-cta { display: inline-flex; align-items: center; gap: .35rem; font-size: .9rem; font-weight: 700; color: #128c4a; }
-.wa-bubble-cta svg { width: 16px; height: 16px; transition: transform .25s var(--ease); }
-.wa-bubble-body:hover .wa-bubble-cta svg { transform: translateX(3px); }
+/* shown = fully opaque; only the slide is animated, so it can never be stuck invisible */
+.wa-bubble.is-in { animation: wa-in .35s var(--ease); }
+.wa-bubble.is-out { opacity: 0; transform: translateY(8px) scale(.96); pointer-events: none; }
+@keyframes wa-in { from { transform: translateY(10px) scale(.95); } to { transform: none; } }
+.wa-bubble-body { display: block; padding: .9rem 2.2rem .95rem 1rem; text-decoration: none; color: inherit; border-radius: inherit; transition: background .2s; }
+.wa-bubble-body:hover { background: #f6fbf8; }
+.wa-bubble-status { display: flex; align-items: center; gap: .4rem; font-size: .74rem; font-weight: 700; color: var(--slate); }
+.wa-dot { width: 7px; height: 7px; border-radius: 50%; background: #25d366; box-shadow: 0 0 0 3px rgba(37, 211, 102, .18); }
+.wa-bubble-msg { display: block; margin-top: .3rem; font-size: .95rem; line-height: 1.45; color: var(--navy); font-weight: 600; }
+.wa-bubble-msg[hidden] { display: none; }
+.wa-typing { display: flex; align-items: center; gap: 4px; height: 1.4rem; margin-top: .3rem; }
+.wa-typing[hidden] { display: none; }
+.wa-typing span { width: 7px; height: 7px; border-radius: 50%; background: #9fb0c0; animation: wa-dot 1s infinite ease-in-out; }
+.wa-typing span:nth-child(2) { animation-delay: .15s; }
+.wa-typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes wa-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .55; } 30% { transform: translateY(-4px); opacity: 1; } }
 .wa-bubble-close {
-    position: absolute; top: .65rem; right: .65rem; width: 32px; height: 32px; border-radius: 50%;
+    position: absolute; top: .45rem; right: .45rem; width: 26px; height: 26px; border-radius: 50%;
     display: grid; place-items: center; border: 0; background: transparent; color: var(--slate); cursor: pointer;
 }
 .wa-bubble-close:hover { background: var(--ivory); color: var(--navy); }
-.wa-bubble-close svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.wa-bubble-close svg { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
 
 /* ---------- Service pages ---------- */
 .page-hero {
