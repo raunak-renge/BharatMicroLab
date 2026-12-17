@@ -211,8 +211,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /* ---------- WhatsApp prompt: chat-style messages that cycle ----------
-       Appears ~3 s after load. Each round: "typing…" for 1.2 s, the message for 6 s,
-       then the card ducks away for 1.8 s before the next one. A service page leads
+       Appears ~1.5 s after load, then a new message every 4 s: "typing…" for 0.8 s,
+       the message for 2.8 s, then a 0.4 s swap to the next one. A service page leads
        with its own message. Closing it hides it for the rest of the visit. */
     const bubble = document.getElementById('wa-bubble');
     const badge = document.querySelector('.wa-badge');
@@ -255,13 +255,13 @@ document.addEventListener('DOMContentLoaded', () => {
             void bubble.offsetWidth;
             bubble.classList.add('is-in');
             if (badge) badge.hidden = false;
-            later(() => { setTyping(false); later(hideThenNext, 6000); }, 1200);
+            later(() => { setTyping(false); later(hideThenNext, 2800); }, 800);
         };
         const hideThenNext = () => {
             if (paused) { later(hideThenNext, 1500); return; }
             bubble.classList.add('is-out');
             i += 1;
-            later(() => { bubble.hidden = true; later(showNext, 1500); }, 300);
+            later(() => { bubble.hidden = true; later(showNext, 100); }, 300);
         };
         const dismiss = () => {
             stopped = true;
@@ -280,7 +280,7 @@ document.addEventListener('DOMContentLoaded', () => {
         link.addEventListener('click', dismiss);
         document.querySelector('.whatsapp-float')?.addEventListener('click', dismiss);
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bubble.hidden) dismiss(); });
-        if (!stopped) setTimeout(showNext, 3000);
+        if (!stopped) setTimeout(showNext, 1500);
     }
 
     /* ---------- Reveal on scroll ---------- */

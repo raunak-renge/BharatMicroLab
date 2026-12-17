@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://www.bharatmicrolab.com"
-VERSION = "20261217e"
+VERSION = "20261217f"
 EMAIL = "mmrenge@gmail.com"
 PHONE_DISPLAY = "+91 94032 11305"
 PHONE_TEL = "+919403211305"
