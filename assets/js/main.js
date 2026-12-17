@@ -218,10 +218,10 @@ document.addEventListener('DOMContentLoaded', () => {
         let seen = false;
         try { seen = sessionStorage.getItem(KEY) === '1'; } catch (e) { /* storage blocked */ }
         const dismiss = () => {
-            bubble.classList.remove('is-open');
+            bubble.classList.add('is-closing');
             if (badge) badge.hidden = true;
             try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* ignore */ }
-            setTimeout(() => { bubble.hidden = true; }, 350);
+            setTimeout(() => { bubble.hidden = true; bubble.classList.remove('is-closing'); }, 300);
         };
         const open = () => {
             // wait until the visitor is looking at the page
@@ -229,11 +229,43 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.addEventListener('visibilitychange', open, { once: true });
                 return;
             }
+            // the card and the badge appear together, in one step
             bubble.hidden = false;
             if (badge) badge.hidden = false;
-            void bubble.offsetWidth; // commit the closed state so the fade-in transition runs
-            bubble.classList.add('is-open');
         };
+        /* rotate through messages, one per service; a service page leads with its own */
+        const MESSAGES = [
+            { slug: 'industrial-consulting', text: 'Designing an inverter, converter or motor drive? Get a second opinion from Dr. Renge.', ask: 'Hello Dr. Renge, I would like to discuss an inverter / drive design.' },
+            { slug: 'project-mentoring', text: 'Working on an M.Tech, Ph.D. or final-year project in power electronics?', ask: 'Hello Dr. Renge, I would like guidance on my project.' },
+            { slug: 'training-workshops', text: 'Planning power electronics or DSP control training for your team?', ask: 'Hello Dr. Renge, I would like to discuss training for our team.' },
+            { slug: 'research-collaboration', text: 'Looking for a research collaborator on multilevel inverters, EV drives or solar?', ask: 'Hello Dr. Renge, I would like to discuss a research collaboration.' },
+            { slug: '', text: 'Stuck on a PWM, control loop or dsPIC33 problem? Ask on WhatsApp.', ask: 'Hello Dr. Renge, I have a question about a control / DSP problem.' }
+        ];
+        const msgEl = bubble.querySelector('.wa-bubble-msg');
+        const link = bubble.querySelector('.wa-bubble-body');
+        const waBase = link.href.split('?')[0];
+        const pageSlug = (location.pathname.match(/\/services\/([^/]+)/) || [])[1];
+        let idx = Math.max(0, MESSAGES.findIndex((m) => m.slug === pageSlug));
+        const show = (i) => {
+            const m = MESSAGES[i];
+            msgEl.textContent = m.text;
+            link.href = waBase + '?text=' + encodeURIComponent(m.ask);
+        };
+        show(idx);
+        let paused = false;
+        bubble.addEventListener('mouseenter', () => { paused = true; });
+        bubble.addEventListener('mouseleave', () => { paused = false; });
+        bubble.addEventListener('focusin', () => { paused = true; });
+        bubble.addEventListener('focusout', () => { paused = false; });
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        setInterval(() => {
+            if (bubble.hidden || paused || document.hidden) return;
+            idx = (idx + 1) % MESSAGES.length;
+            if (reduce) { show(idx); return; }
+            msgEl.classList.add('is-swapping');
+            setTimeout(() => { show(idx); msgEl.classList.remove('is-swapping'); }, 300);
+        }, 6000);
+
         if (!seen) setTimeout(open, 7000);
         bubble.querySelector('.wa-bubble-close').addEventListener('click', dismiss);
         bubble.querySelector('.wa-bubble-body').addEventListener('click', dismiss);

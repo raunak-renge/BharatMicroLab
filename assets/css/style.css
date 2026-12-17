@@ -451,17 +451,22 @@ a.contact-item:hover { border-color: var(--blue); box-shadow: var(--shadow-sm); 
     width: min(330px, calc(100vw - 2.5rem));
     background: #fff; border: 1px solid var(--border); border-radius: 18px 18px 6px 18px;
     box-shadow: 0 24px 50px -18px rgba(20, 43, 69, 0.35), 0 2px 6px rgba(20, 43, 69, 0.06);
-    opacity: 0; transform: translateY(10px) scale(.97); transform-origin: bottom right;
-    transition: opacity .35s var(--ease), transform .35s var(--ease);
+    transform-origin: bottom right;
+    /* fully visible whenever it is shown; the fade-in is a bonus that cannot leave it invisible */
+    animation: wa-in .4s var(--ease);
+    transition: opacity .3s var(--ease), transform .3s var(--ease);
 }
-.wa-bubble.is-open { opacity: 1; transform: none; }
+.wa-bubble[hidden] { display: none; }
+.wa-bubble.is-closing { animation: none; opacity: 0; transform: translateY(8px) scale(.97); }
+@keyframes wa-in { from { transform: translateY(14px) scale(.96); } to { transform: none; } }
 .wa-bubble-body { display: grid; gap: .65rem; padding: 1.1rem 1.2rem 1.1rem; text-decoration: none; color: inherit; border-radius: inherit; }
 .wa-bubble-head { display: flex; align-items: center; gap: .6rem; padding-right: 1.8rem; }
 .wa-bubble-head img { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); padding: 2px; background: #fff; }
 .wa-bubble-head > span { display: flex; flex-direction: column; line-height: 1.25; }
 .wa-bubble-head strong { font-size: .92rem; }
 .wa-bubble-head span span { font-size: .78rem; color: var(--slate); }
-.wa-bubble-msg { font-size: .98rem; line-height: 1.5; color: var(--navy); font-weight: 500; }
+.wa-bubble-msg { font-size: .98rem; line-height: 1.5; color: var(--navy); font-weight: 500; min-height: 3em; transition: opacity .3s var(--ease), transform .3s var(--ease); }
+.wa-bubble-msg.is-swapping { opacity: 0; transform: translateY(4px); }
 .wa-bubble-cta { display: inline-flex; align-items: center; gap: .35rem; font-size: .9rem; font-weight: 700; color: #128c4a; }
 .wa-bubble-cta svg { width: 16px; height: 16px; transition: transform .25s var(--ease); }
 .wa-bubble-body:hover .wa-bubble-cta svg { transform: translateX(3px); }
